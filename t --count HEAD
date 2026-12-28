@@ -1,0 +1,14 @@
+[33m5f865d0[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m feat: register routes, CORS, error handler and server entry
+[33m680871d[m feat: add Gemini chatbot endpoint with DB-backed recommendations
+[33mf63d31c[m feat: add admin APIs for users and transactions
+[33m9085858[m feat: add MongoDB aggregation analytics endpoints
+[33m00b0aad[m feat: add SSLCommerz payment init, validation and callbacks
+[33mee7390b[m feat: add booking flow with server-side total calculation
+[33m2e775cc[m feat: add packages API with search, filter, sort and pagination
+[33m0ace365[m feat: add categories API with admin CRUD
+[33mf46bfb0[m feat: add BetterAuth JWT verification and role middleware
+[33m5860085[m feat: add ApiError, asyncHandler and validation helpers
+[33m68815d9[m feat: add MongoDB connection and indexes
+[33md743115[m docs: add environment variable template
+[33mcc343bf[m chore: init express project and dependencies
+[33mdd15711[m chore: add gitignore
