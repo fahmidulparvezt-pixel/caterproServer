@@ -36,6 +36,27 @@ const listByRole = (role) =>
 router.get("/managers", listByRole("manager"));
 router.get("/customers", listByRole("customer"));
 
+// One user with related packages (managers) and bookings
+router.get("/users/:id", asyncHandler(async (req, res) => {
+  const user = await users().findOne(userFilter(req.params.id));
+  if (!user) throw new ApiError(404, "User not found");
+
+  const id = String(user._id);
+  const isManager = user.role === "manager";
+  const [packages, bookings] = await Promise.all([
+    isManager
+      ? getDB().collection("packages").find({ managerId: id }).sort({ createdAt: -1 }).toArray()
+      : [],
+    getDB()
+      .collection("bookings")
+      .find(isManager ? { managerId: id } : { customerId: id })
+      .sort({ createdAt: -1 })
+      .toArray(),
+  ]);
+
+  res.json({ data: { user, packages, bookings } });
+}));
+
 // Activate / deactivate a user (cannot touch admins or yourself)
 router.patch("/users/:id/status", validate(z.object({ isActive: z.boolean() })), asyncHandler(async (req, res) => {
   const target = await users().findOne(userFilter(req.params.id));
@@ -47,8 +68,8 @@ router.patch("/users/:id/status", validate(z.object({ isActive: z.boolean() })),
   res.json({ data: { id: String(target._id), isActive: req.body.isActive } });
 }));
 
-// Change role between customer and manager (admin role can never be assigned from the API)
-router.patch("/users/:id/role", validate(z.object({ role: z.enum(["customer", "manager"]) })), asyncHandler(async (req, res) => {
+// Change role. Existing admins cannot be changed from the API.
+router.patch("/users/:id/role", validate(z.object({ role: z.enum(["customer", "manager", "admin"]) })), asyncHandler(async (req, res) => {
   const target = await users().findOne(userFilter(req.params.id));
   if (!target) throw new ApiError(404, "User not found");
   if (target.role === "admin") throw new ApiError(400, "Admin accounts cannot be changed here");
