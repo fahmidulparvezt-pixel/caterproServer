@@ -72,6 +72,23 @@ async function finalizePayment(tranId, valId) {
   return Boolean(paid) || true;
 }
 
+// Manager: transactions for own bookings only
+router.get("/manager/list", verifyToken, requireRole("manager"), asyncHandler(async (req, res) => {
+  const list = await transactions()
+    .find({ managerId: req.user.id }, { projection: { valId: 0 } })
+    .sort({ createdAt: -1 })
+    .toArray();
+
+  const related = await bookings()
+    .find({ _id: { $in: list.map((t) => t.bookingObjectId) } }, { projection: { packageSnapshot: 1 } })
+    .toArray();
+  const names = new Map(related.map((b) => [String(b._id), b.packageSnapshot?.name]));
+
+  res.json({
+    data: list.map(({ bookingObjectId, ...t }) => ({ ...t, packageName: names.get(String(bookingObjectId)) || "" })),
+  });
+}));
+
 // Customer: start payment for a COMPLETED booking
 router.post("/init/:bookingId", verifyToken, requireRole("customer"), asyncHandler(async (req, res) => {
   const _id = toObjectId(req.params.bookingId, "bookingId");
