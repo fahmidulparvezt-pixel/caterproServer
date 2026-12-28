@@ -7,6 +7,7 @@ import payments from "./routes/payments.js";
 import analytics from "./routes/analytics.js";
 import admin from "./routes/admin.js";
 import chat from "./routes/chat.js";
+import reviews from "./routes/reviews.js";
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use("/api/payments", payments);
 app.use("/api/analytics", analytics);
 app.use("/api/admin", admin);
 app.use("/api/chat", chat);
+app.use("/api/reviews", reviews);
 
 app.use((_req, res) => res.status(404).json({ message: "Route not found" }));
 
