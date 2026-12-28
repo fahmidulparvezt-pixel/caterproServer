@@ -95,11 +95,15 @@ router.post("/", verifyToken, requireRole("manager"), validate(packageSchema), a
 router.put("/:id", verifyToken, requireRole("manager", "admin"), validate(packageSchema), asyncHandler(async (req, res) => {
   const _id = toObjectId(req.params.id);
   const filter = req.user.role === "admin" ? { _id } : { _id, managerId: req.user.id };
-  const r = await col().findOneAndUpdate(
-    filter,
-    { $set: { ...req.body, updatedAt: new Date() } },
-    { returnDocument: "after" }
-  );
+  const current = await col().findOne(filter);
+  if (!current) throw new ApiError(404, "Package not found");
+
+  // Editing must not undo a hide or archive. Status changes for these go through /visibility.
+  const locked = ["hidden", "archived"].includes(current.status);
+  const update = { ...req.body, updatedAt: new Date() };
+  if (locked) update.status = current.status;
+
+  const r = await col().findOneAndUpdate(filter, { $set: update }, { returnDocument: "after" });
   if (!r) throw new ApiError(404, "Package not found");
   res.json({ data: r });
 }));
