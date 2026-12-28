@@ -6,7 +6,7 @@ REST API for CaterPro, a catering service management platform.
 
 - Server API: https://caterproserver.onrender.com
 - Client: https://caterpro-client-gold.vercel.app
-- Client repository: https://github.com/fahmidulparvezt-pixel/caterproServer
+- Client repository:https://github.com/fahmidulparvezt-pixel/caterproClient
 
 The server runs on a free Render plan and sleeps when idle. The first request can take about a minute.
 
